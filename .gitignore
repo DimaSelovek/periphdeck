@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+captures/
+captures.zip
+state.json
+state.json.tmp
+*.log
+*.pcap
+*.pcapng
+*.key
+*.keystore
+*.env

@@ -1,0 +1,5 @@
+pywebview
+pystray
+pillow
+numpy
+pyaudiowpatch
