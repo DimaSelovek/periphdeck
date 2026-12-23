@@ -30,10 +30,8 @@ This is an **experimental project for a specific collection of hardware**, not a
 | **Ardor Wakizashi (87-key)** | 20 lighting effects, color, brightness, speed and per-key lighting | [keyboard_wakizashi.py](app/keyboard_wakizashi.py) |
 | **MCHOSE V9 Turbo+** | Dock lighting, 10-band EQ and virtual 7.1 through Windows | [mchose_v9.py](app/mchose_v9.py), [audio_fx.py](app/audio_fx.py) |
 | **FIFINE AmpliGame SC8** | Microphone controls, monitoring, voice effects, EQ and RGB* | [fifine_sc8.py](app/fifine_sc8.py) |
-| **Samsung Galaxy Watch5** | Connects to the separate local Watchmaker watch-face project | [watch_bridge.py](app/watch_bridge.py) |
-| **Android TV / projector running GugelGPT TV** | Integrates with the local launcher customization studio | [projector_bridge.py](app/projector_bridge.py) |
 
-\* Some peripherals do not report their current settings back, so the app remembers the last values it sent. Features depend on firmware and drivers. Watchmaker and GugelGPT TV are separate projects; their source and binaries are not bundled here.
+\* Some peripherals do not report their current settings back, so the app remembers the last values it sent. Features depend on firmware and drivers.
 
 Also includes device profiles, battery indicators, synchronized lighting, music-reactive lighting, local settings, and a system tray.
 
@@ -51,7 +49,6 @@ Start in read-only mode to check compatibility. When ready, launch without `--re
 
 - `--browser`: use a browser instead of a separate window.
 - Local UI: `http://127.0.0.1:8765/`.
-- Optional integrations: set `WATCHMAKER_DIR` and `GUGELGPT_TV_DIR` to your own local checkouts.
 
 ## Adapting PeriphDeck to your hardware using Claude Code or Codex
 
