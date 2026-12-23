@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices</title>
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #f3f4f6; --side: #eaecef; --card: #ffffff; --line: #e2e5e9; --line2: #d5d9de;
+    --text: #1b1d21; --muted: #6b7280; --faint: #9aa1ab;
+    --accent: #3b6cf6; --accent-soft: #e8eefe; --ok: #1f9d55; --warn: #d97706; --bad: #dc2626;
+    --radius: 10px; --shadow: 0 1px 2px #0000000d, 0 2px 8px #00000008;
+    --field: #ffffff; --hover: #0000000a; --btn-hover: #f6f7f9; --tile-hover: #fafbfc; --tabs: #e6e8ec;
+    --plate: #fbfbfc; --key: #ffffff; --key-off: #2a2d33; --key-text: #3a3f47; --toast: #1f2329;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #17181b; --side: #1e2024; --card: #24262b; --line: #31343a; --line2: #3c4047;
+    --text: #e8eaed; --muted: #9aa0aa; --faint: #6b717b;
+    --accent: #5b8cff; --accent-soft: #2a3550; --ok: #34c77b; --warn: #f0a63a; --bad: #f05252;
+    --shadow: 0 1px 2px #0000004d, 0 2px 8px #00000033;
+    --field: #1b1d21; --hover: #ffffff0d; --btn-hover: #2c2f35; --tile-hover: #2a2d33; --tabs: #1b1d21;
+    --plate: #1b1d21; --key: #2c2f35; --key-off: #111214; --key-text: #c9ccd2; --toast: #3a3e46;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); overflow: hidden;
+         font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+         user-select: none; cursor: default; -webkit-user-select: none; }
+  input, select, button { font: inherit; color: inherit; }
+  .app { display: grid; grid-template-columns: 248px 1fr; height: 100vh; }
+
+  /* ---------- sidebar ---------- */
+  aside { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 10px 12px; }
+  .brand { font-weight: 600; font-size: 15px; padding: 0 10px 16px; letter-spacing: .01em;
+           display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; }
+  .brand img { width: 36px; height: 36px; grid-row: span 2; }
+  .thumb.glyph { background: none; border: 0; }
+  .profile { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .profile:first-child { border-top: 0; }
+  .profile .label { flex: 1; min-width: 180px; }
+  .profile .label small { display: block; color: var(--muted); font-size: 12px; }
+  .profile .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .newprof { display: flex; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .newprof input { flex: 1; min-width: 160px; }
+  .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; border: 0; background: none;
+         text-align: left; cursor: pointer; position: relative; width: 100%; }
+  .nav:hover { background: var(--hover); }
+  .nav.on { background: var(--card); box-shadow: var(--shadow); }
+  .nav.on::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--accent); }
+  .thumb { width: 44px; height: 44px; border-radius: 8px; background: #fff; border: 1px solid var(--line);
+           display: grid; place-items: center; overflow: hidden; flex: none; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .nav b { display: block; font-weight: 600; font-size: 13px; }
+  .nav span { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.ok { background: var(--ok); } .dot.asleep { background: var(--warn); } .dot.absent, .dot.error { background: var(--bad); }
+  .side-foot { margin-top: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .wmode { font-size: 12px; color: var(--muted); }
+
+  /* ---------- page ---------- */
+  main { overflow-y: auto; padding: 28px 36px 40px; }
+  .hero { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: center; margin-bottom: 22px; }
+  .hero-img { background: var(--card); border: 1px solid var(--line); border-radius: 14px; height: 210px;
+              display: grid; place-items: center; box-shadow: var(--shadow); overflow: hidden; }
+  .hero-img img { max-width: 92%; max-height: 92%; object-fit: contain; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+  .kind { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 99px;
+          background: var(--card); border: 1px solid var(--line); font-size: 12.5px; }
+  .select { background: var(--field); color: var(--text); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 100%; min-width: 0; }
+  .battery { width: 26px; height: 12px; border: 1.5px solid var(--muted); border-radius: 3px; padding: 1px; position: relative; }
+  .battery::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: var(--muted); border-radius: 1px; }
+  .battery i { display: block; height: 100%; background: var(--ok); border-radius: 1px; }
+
+  .tabs { display: inline-flex; background: var(--tabs); border-radius: 9px; padding: 3px; gap: 2px; margin-bottom: 16px; }
+  .tabs button { border: 0; background: none; padding: 6px 16px; border-radius: 7px; cursor: pointer; color: var(--muted); font-weight: 500; }
+  .tabs button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+           padding: 18px 20px; margin-bottom: 14px; }
+  .panel h2 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+  .panel .desc { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+  .setting { display: flex; align-items: center; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .setting:first-of-type { border-top: 0; }
+  .setting .label { flex: 1; }
+  .setting .label small { display: block; color: var(--muted); font-size: 12px; }
+
+  button.btn { border: 1px solid var(--line2); background: var(--card); border-radius: 7px; padding: 6px 14px; cursor: pointer; font-weight: 500; }
+  button.btn:hover { background: var(--btn-hover); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { filter: brightness(.93); }
+  button:disabled, input:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
+  input[type=number] { width: 96px; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 7px; background: var(--field); user-select: text; }
+  input[type=color] { width: 38px; height: 30px; border: 1px solid var(--line2); border-radius: 7px; background: var(--field); padding: 2px; cursor: pointer; }
+  input[type=range] { width: 200px; accent-color: var(--accent); }
+  .val { min-width: 2.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--field); padding: 6px 14px; cursor: pointer; border-left: 1px solid var(--line2); }
+  .seg button:first-child { border-left: 0; }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  .stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
+  .stage { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+  .stage .top { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .stage.active { border-color: var(--accent); background: var(--accent-soft); }
+  .stage .badge, .stage .link { margin-left: auto; font-size: 11px; }
+  .stage .badge { color: var(--accent); font-weight: 600; }
+  .stage .link { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; }
+  .stage .link:hover { text-decoration: underline; }
+  .stage .sw { width: 10px; height: 10px; border-radius: 50%; }
+  .stage .row { display: flex; gap: 6px; }
+  .stage input[type=number] { flex: 1; min-width: 0; width: auto; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: var(--card); cursor: pointer; text-align: left; }
+  .tile:hover { border-color: var(--line2); background: var(--tile-hover); }
+  .tile.on { border-color: var(--accent); background: var(--accent-soft); }
+  .tile b { display: block; font-weight: 500; font-size: 13px; }
+  .tile small { color: var(--muted); font-size: 11.5px; }
+
+  .kbplate { background: var(--plate); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow-x: auto; }
+  #kbsvg { display: block; width: 100%; min-width: 620px; height: auto; touch-action: none; }
+  #kbsvg rect { stroke: #00000018; stroke-width: 1; rx: 4; }
+  #kbsvg.paint rect { cursor: crosshair; }
+  #kbsvg text { font-size: 8.5px; pointer-events: none; text-anchor: middle; dominant-baseline: middle; fill: var(--key-text); }
+  #kbsvg.lit text { fill: #fff; paint-order: stroke; stroke: #0007; stroke-width: 2px; }
+  .swatches { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .swatch { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #0002; cursor: pointer; }
+  .swatch.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+  .spacer { flex: 1; }
+
+  table.list { width: 100%; border-collapse: collapse; }
+  table.list td { padding: 9px 0; border-top: 1px solid var(--line); }
+  table.list tr:first-child td { border-top: 0; }
+  table.list td:first-child { color: var(--muted); width: 45%; }
+  .eqgrid { display: grid; grid-template-columns: repeat(10, minmax(28px, 1fr)); gap: 6px; margin-top: 6px; overflow-x: auto; }
+  .swatches { flex-wrap: wrap; }
+  .eqband { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .eqband input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 160px; }
+  .eqband .val { min-width: 0; font-size: 12px; }
+  .eqband small { color: var(--muted); font-size: 11px; }
+  .hint { color: var(--warn); font-size: 12.5px; min-height: 1.2em; }
+  .muted { color: var(--muted); }
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+  .toast { position: fixed; bottom: 20px; right: 24px; background: var(--toast); color: #fff; padding: 10px 16px;
+           border-radius: 9px; box-shadow: 0 6px 24px #0003; display: none; font-size: 13px; }
+  .toast.err { background: var(--bad); }
+  .loading { opacity: .55; pointer-events: none; transition: opacity .15s; }
+
+  @media (max-width: 820px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); padding: 10px; }
+    .brand, .side-foot { display: none; }
+    nav { flex-direction: row; overflow-x: auto; }
+    .nav { width: auto; flex: none; }
+    .nav.on::before { display: none; }
+    main { padding: 18px 16px 32px; }
+    .hero { grid-template-columns: 1fr; gap: 16px; }
+    .hero-img { height: 180px; }
+  }
+</style>
+<link rel="stylesheet" href="expressive.css">
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><img src="img/icon.png" alt="">Devices</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div class="seg" id="theme" style="display:flex">
+        <button data-t="system" onclick="setTheme('system')" style="flex:1">Авто</button>
+        <button data-t="light" onclick="setTheme('light')" style="flex:1">Светлая</button>
+        <button data-t="dark" onclick="setTheme('dark')" style="flex:1">Тёмная</button>
+      </div>
+      <button class="btn refresh" onclick="load()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6m6 0a8 8 0 1 0-2 7"/></svg>Обновить</button>
+      <div class="wmode" id="wmode"></div>
+    </div>
+  </aside>
+  <main id="page"><div class="empty">Загрузка…</div></main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+// ---------- state ----------
+let data = null, current = 'keyboard', busy = false;
+const tabs = {keyboard: 'effect', mouse: 'perf'};
+let layout = [], live = false, liveTimer = null, liveColors = {};
+let paint = null, brush = '#ff0000', painting = false;
+const PRESETS = ['#ff0000', '#ff7a00', '#ffd400', '#00e05a', '#00d5ff', '#2563eb', '#8b2cf5', '#ff2d95', '#ffffff', '#000000'];
+
+const DEVICES = [
+  {id: 'keyboard', title: 'Ardor Wakizashi', kind: 'Клавиатура · 87 клавиш', img: 'img/keyboard.svg'},
+  {id: 'mouse', title: 'Ardor Phantom Pro V2', kind: 'Мышь · беспроводная', img: 'img/mouse.svg'},
+  {id: 'headset', title: 'MCHOSE V9 Turbo+', kind: 'Наушники · беспроводные', img: 'img/headset.svg'},
+  {id: 'soundcard', title: 'fifine SC8', kind: 'Звуковая карта · микшер', img: 'img/soundcard.svg'},
+];
+
+const $ = (s) => document.querySelector(s);
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const keyOff = () => cssVar('--key-off');
+
+// ---------- theme ----------
+const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+function themePref() { try { return localStorage.getItem('theme') || 'system'; } catch (e) { return 'system'; } }
+function applyTheme() {
+  const pref = themePref();
+  const dark = pref === 'dark' || (pref === 'system' && darkMq.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelectorAll('#theme button').forEach(b => b.classList.toggle('on', b.dataset.t === pref));
+  colorKeys();
+}
+function setTheme(t) { try { localStorage.setItem('theme', t); } catch (e) {} applyTheme(); }
+darkMq.addEventListener('change', applyTheme);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const W = () => data && data.allow_write;
+const dis = () => W() ? '' : 'disabled';
+
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' err' : '');
+  t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3200);
+}
+
+async function post(url, body) {
+  $('#page').classList.add('loading');
+  try {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({error: r.statusText}));
+    if (!r.ok) { toast(j.error || 'Ошибка', true); return false; }
+    toast('Сохранено на устройстве'); await load(); return j;
+  } finally { $('#page').classList.remove('loading'); }
+}
+
+// ---------- status per device ----------
+function devStatus(id) {
+  if (!data) return {status: 'loading', text: 'загрузка…'};
+  if (id === 'keyboard' || id === 'mouse') {
+    const d = data[id];
+    const text = {ok: 'подключено', asleep: 'спит', absent: 'не подключено', error: 'ошибка'}[d.status] || d.status;
+    return {status: d.status, text: id === 'mouse' && d.status === 'ok' && d.battery
+      ? `${d.battery.percent}%${d.battery.charging ? ' · заряжается' : ' заряда'}` : text};
+  }
+  const name = id === 'headset' ? 'MCHOSE V9 Turbo+' : 'fifine SC8';
+  const o = data.others.find(x => x.name === name);
+  return o && o.connected ? {status: 'ok', text: 'подключено'} : {status: 'absent', text: 'не подключено'};
+}
+
+function renderNav() {
+  $('#nav').innerHTML = DEVICES.map(d => {
+    const s = devStatus(d.id);
+    return `<button class="nav ${d.id === current ? 'on' : ''}" aria-current="${d.id === current}" onclick="go('${d.id}')">
+      <div class="thumb"><img src="${esc(d.img)}" alt=""></div>
+      <div><b>${esc(d.title)}</b><span><i class="dot ${s.status}"></i>${esc(s.text)}</span></div></button>`;
+  }).join('') + `<button class="nav ${current === 'settings' ? 'on' : ''}" onclick="go('settings')" style="margin-top:10px">
+      <div class="thumb glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></div>
+      <div><b>Профили и настройки</b><span>${data?.app?.active_profile ? esc(data.app.active_profile) : ''}</span></div></button>`;
+  $('#wmode').textContent = data && !W() ? 'Только просмотр (--read-only)' : '';
+}
+
+function go(id) {
+  current = id;
+  if (id !== 'keyboard') stopLive();
+  renderNav(); renderPage(); $('#page').scrollTop = 0;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('#page').animate([{opacity:.55, transform:'translateY(9px)'}, {opacity:1,transform:'none'}], {duration:260,easing:'cubic-bezier(.2,0,0,1)'});
+}
+function setTab(dev, t) { tabs[dev] = t; if (t !== 'effect') stopLive(); renderPage(); }
+
+function hero(dev, chips) {
+  const d = DEVICES.find(x => x.id === dev);
+  return `<div class="hero">
+    <div class="hero-img"><div><img src="${d.img}" alt="${esc(d.title)}"></div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 0Q24 24 48 24Q24 24 24 48Q24 24 0 24Q24 24 24 0"/></svg></div>
+    <div><h1>${esc(d.title)}</h1><div class="kind">${esc(d.kind)}</div><div class="chips">${chips}</div></div>
+  </div>`;
+}
+function statusChip(dev) { const s = dev === 'mouse' && data.mouse.status === 'ok' ? {status: 'ok', text: 'подключено'} : devStatus(dev); return `<span class="chip"><i class="dot ${s.status}"></i>${esc(s.text)}</span>`; }
+function tabBar(dev, items) {
+  return `<div class="tabs">${items.map(([k, n]) => `<button class="${tabs[dev] === k ? 'on' : ''}" onclick="setTab('${dev}','${k}')">${n}</button>`).join('')}</div>`;
+}
+function notReady(dev, d) {
+  const msg = {asleep: ['Мышь спит', 'Донгл не видит мышь. Пошевели ей (или подключи проводом) и нажми «Обновить».'],
+               absent: ['Устройство не подключено', 'Подключи его и нажми «Обновить».'],
+               error: ['Не удалось связаться', d && d.error ? d.error : '']}[d.status] || ['Загрузка…', ''];
+  return `<div class="panel empty"><b>${esc(msg[0])}</b>${esc(msg[1])}</div>`;
+}
+
+function updateTrack(el) {
+  const percent = 100 * (el.valueAsNumber - Number(el.min)) / (Number(el.max) - Number(el.min));
+  el.style.setProperty('--fill', percent + '%');
+}
+document.addEventListener('input', e => {
+  if (e.target.type === 'range') updateTrack(e.target);
+});
+function renderPage() {
+  if (!data) return;
+  document.body.dataset.device = current;
+  const p = $('#page');
+  if (current === 'mouse') p.innerHTML = mousePage();
+  else if (current === 'keyboard') { p.innerHTML = keyboardPage(); afterKeyboard(); }
+  else if (current === 'soundcard') p.innerHTML = sc8Page();
+  else if (current === 'headset') p.innerHTML = headsetPage();
+  else if (current === 'settings') p.innerHTML = settingsPage();
+  else p.innerHTML = soonPage(current);
+  p.querySelectorAll('input[type=range]').forEach(updateTrack);
+}
+
+// ---------- profiles & app settings ----------
+async function syncBatterySettings() {
+  if (!$('#batterySettings')) return;
+  try {
+    await panelRequests;
+    const r = await fetch('/api/app/panel');
+    if (!r.ok) return;
+    const p = await r.json();
+    if (p.enabled !== data.app.panel.enabled) {
+      data.app.panel = p;
+      refreshPanel();
+    }
+  } catch {}
+}
+window.addEventListener('focus', syncBatterySettings);
+function batterySettings(p, seg) {
+  if (!p) return '';
+  const slider = (key, title, min, max, step, unit=1) => `<div class="setting">
+    <label class="label" for="bp-${key}">${title}</label>
+    <input id="bp-${key}" type="range" style="width:42%" min="${min}" max="${max}" step="${step}" value="${p[key]}"
+      oninput="this.nextElementSibling.textContent=(this.value/${unit})+'%';queuePanel({${key}:+this.value})" ${dis()}>
+    <span class="val" style="min-width:60px">${p[key]/unit}%</span></div>`;
+  return `<div class="panel" id="batterySettings"><h2>Плашка заряда</h2>
+    <div class="setting"><div class="label">Показывать на панели задач
+      <small>Наушники и мышь · жёлтый до 30% включительно, красный до 10%</small></div>
+      ${seg(p.enabled, [[false,'Выкл'],[true,'Вкл']], 'panelEnabled')}</div>
+    <div class="setting"><div class="label">Монитор</div>
+      ${seg(p.secondary, [[false,'Основной'],[true,'Второй']], 'panelScreen')}</div>
+    ${slider('size','Масштаб',65,150,5)}
+    ${slider('horizontal','Слева направо',0,1000,1,10)}
+    ${slider('vertical','Сверху вниз',0,100,1)}
+    <div class="setting"><div class="label"><small>Размер ограничен высотой панели задач. Изменения сохраняются автоматически.</small></div>
+      <button class="btn" ${dis()} onclick="queuePanel({size:100,horizontal:1000,vertical:50},true)">Сбросить размер и положение</button></div></div>`;
+}
+function panelEnabled(enabled) { queuePanel({enabled}, true); }
+function panelScreen(secondary) { queuePanel({secondary}, true); }
+let panelPending = {}, panelTimer, panelRequests = Promise.resolve();
+function queuePanel(changes, redraw=false) {
+  Object.assign(panelPending, changes);
+  clearTimeout(panelTimer);
+  panelTimer = setTimeout(() => {
+    const body = panelPending;
+    panelPending = {};
+    panelRequests = panelRequests.then(async () => {
+      const r = await fetch('/api/app/panel', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const result = await r.json();
+      if (!r.ok) throw Error(result.error);
+      data.app.panel = result.panel;
+      if (redraw) refreshPanel();
+    }).catch(e => { toast(e.message, true); refreshPanel(); });
+  }, redraw ? 0 : 90);
+}
+function refreshPanel() {
+  const box = $('#batterySettings');
+  if (box) {
+    box.outerHTML = batterySettings(data.app.panel, panelSeg);
+    document.querySelectorAll('#batterySettings input').forEach(updateTrack);
+  }
+}
+function panelSeg(cur, opts, fn) {
+  return `<div class="seg">${opts.map(([v,t]) => `<button ${dis()} class="${cur===v?'on':''}" onclick="${fn}(${v})">${t}</button>`).join('')}</div>`;
+}
+function settingsPage() {
+  queueMicrotask(syncBatterySettings);
+  const a = data.app || {profiles: []};
+  const seg = (cur, opts, fn) => `<div class="seg">${opts.map(([v, t]) => `<button class="${cur === v ? 'on' : ''}" onclick="${fn}(${v})">${t}</button>`).join('')}</div>`;
+  const list = a.profiles.length ? a.profiles.map(p => `<div class="profile">
+      <div class="label"><b>${esc(p.name)}</b>${p.name === a.active_profile ? ' <span class="chip" style="padding:2px 9px;margin-left:6px">активен</span>' : ''}
+        <small>${esc(p.devices.join(', ') || 'пусто')}${p.saved ? ' · сохранён ' + esc(p.saved) : ''}</small></div>
+      <div class="acts">
+        <button class="btn primary" ${dis()} onclick="profileApply(this.dataset.n)" data-n="${esc(p.name)}">Применить</button>
+        <button class="btn" ${dis()} onclick="profileSave(this.dataset.n, true)" data-n="${esc(p.name)}">Перезаписать текущими</button>
+        <button class="btn" ${dis()} onclick="profileDelete(this.dataset.n)" data-n="${esc(p.name)}">Удалить</button></div></div>`).join('')
+    : '<p class="desc" style="margin:0">Профилей пока нет.</p>';
+  return `<div class="hero preferences"><h1>Профили и настройки</h1></div>
+    ${batterySettings(a.panel, panelSeg)}
+    <div class="panel"><h2>Профили</h2>
+      <p class="desc">Профиль запоминает текущие настройки всех устройств: мышь (DPI, цвета ступеней, частота, подсветка), клавиатуру (эффект или свои цвета),
+        наушники (подсветка дока, эквалайзер, 7.1) и SC8 (все переключатели, голос, «Слышать себя»). Выключенные устройства в профиль не попадают.
+        Переключать профили можно и из трея.</p>
+      <div class="newprof"><input id="profName" class="select" placeholder="Название, например «Игры» или «Стрим»" maxlength="40"
+          onkeydown="if(event.key==='Enter')profileSave(this.value)">
+        <button class="btn primary" ${dis()} onclick="profileSave($('#profName').value)">Сохранить текущие настройки</button></div>
+      ${list}
+      <div class="toolbar"><span class="spacer"></span>
+        <button class="btn" ${dis()} onclick="profileFile('import')">Импорт из файла…</button>
+        <button class="btn" ${dis()} ${a.profiles.length ? '' : 'disabled'} onclick="profileFile('export')">Экспорт в файл…</button></div></div>
+    ${lightSyncPanel()}
+    <div class="panel"><h2>Сон</h2>
+      <div class="setting"><div class="label">Гасить подсветку, когда мышь уснула<small>клавиатура, док наушников и SC8 плавно гаснут, если мышь заснула и ${30} с никто ничего не нажимал; любое движение или нажатие — и подсветка плавно возвращается</small></div>
+        ${seg(a.sleep_lights, [[false, 'Выкл'], [true, 'Вкл']], 'setSleepLights')}</div></div>
+    <div class="panel"><h2>Запуск</h2>
+      <div class="setting"><div class="label">Запускать вместе с Windows<small>значок появится в трее после входа в систему</small></div>
+        ${seg(a.autostart, [[false, 'Выкл'], [true, 'Вкл']], 'setAutostart')}</div>
+      <div class="setting"><div class="label">При автозапуске<small>окно можно открыть из трея в любой момент</small></div>
+        ${seg(a.start_hidden, [[true, 'Сразу в трей'], [false, 'Открывать окно']], 'setStartHidden')}</div>
+      <div class="setting"><div class="label">Закрытие окна<small>крестик прячет программу в трей; полностью выйти — «Выход» в меню трея</small></div></div>
+    </div>`;
+}
+async function profileSave(name, overwrite) {
+  name = (name || '').trim();
+  if (!name) { toast('Введи название профиля', true); return; }
+  if (!overwrite && (data.app.profiles || []).some(p => p.name === name) && !confirm(`Профиль «${name}» уже есть. Перезаписать?`)) return;
+  const j = await post('/api/profiles/save', {name});
+  if (j) toast(j.notes && j.notes.length ? `Сохранено. Не вошло: ${j.notes.join('; ')}` : `Профиль «${name}» сохранён`, !!(j.notes && j.notes.length));
+}
+async function profileApply(name) {
+  const j = await post('/api/profiles/apply', {name});
+  if (j) toast(j.errors && j.errors.length ? `Не всё применилось: ${j.errors.join('; ')}` : `Профиль «${name}» применён`, !!(j.errors && j.errors.length));
+}
+async function profileDelete(name) {
+  if (!confirm(`Удалить профиль «${name}»?`)) return;
+  if (await post('/api/profiles/delete', {name})) toast('Профиль удалён');
+}
+let syncColor = '#8b2cf5';
+function lightSyncPanel() {
+  return `<div class="panel"><h2>Общая подсветка</h2>
+      <p class="desc">Один цвет или радуга сразу на клавиатуру, мышь, док наушников и SC8.</p>
+      <div class="setting"><div class="label">Светомузыка<small>клавиатура и SC8 светятся под то, что играет в Windows: басы слева на клавиатуре, высокие — справа и на SC8.
+        Мышь и док не участвуют — у них нет «живого» цвета, а частая перезапись износила бы их память. Включается и в трее.</small></div>
+        <div class="seg">${[[false, 'Выкл'], [true, 'Вкл']].map(([v, t]) => `<button class="${!!(data.app || {}).music_light === v ? 'on' : ''}" ${dis()} onclick="setMusic(${v})">${t}</button>`).join('')}</div></div>
+      <div class="setting"><div class="label">Цвет</div>
+        <div class="swatches">${DOCK_PRESETS.map(c => `<span class="swatch ${c === syncColor ? 'on' : ''}" style="background:${c}" onclick="syncColor='${c}';renderPage()"></span>`).join('')}
+          <input type="color" value="${syncColor}" onchange="syncColor=this.value;renderPage()"></div></div>
+      <div class="toolbar"><span class="spacer"></span>
+        <button class="btn" ${dis()} onclick="lightSync('off')">Выключить везде</button>
+        <button class="btn" ${dis()} onclick="lightSync('rainbow')">Радуга везде</button>
+        <button class="btn primary" ${dis()} onclick="lightSync('static')">Этот цвет везде</button></div></div>`;
+}
+async function setMusic(on) { if (await post('/api/music', {on})) toast(on ? 'Светомузыка включена' : 'Светомузыка выключена'); }
+async function lightSync(mode) {
+  const j = await post('/api/light/sync', {mode, color: syncColor});
+  if (j) toast(j.errors && j.errors.length ? `Не везде: ${j.errors.join('; ')}` : `Готово: ${j.applied.join(', ')}`, !!(j.errors && j.errors.length));
+}
+async function profileFile(kind) {
+  const j = await post('/api/profiles/' + kind, {});
+  if (!j || j.cancelled) return;
+  toast(kind === 'export' ? `Сохранено: ${j.file}` : `Добавлено профилей: ${j.imported}`);
+}
+async function setAutostart(on) { if (await post('/api/app/settings', {autostart: on})) toast(on ? 'Devices будет запускаться с Windows' : 'Автозапуск выключен'); }
+async function setSleepLights(v) { if (await post('/api/app/settings', {sleep_lights: v})) toast(v ? 'Подсветка будет гаснуть вместе с мышью' : 'Выключено'); }
+async function setStartHidden(v) { if (await post('/api/app/settings', {start_hidden: v})) toast('Сохранено'); }
+
+// ---------- mouse ----------
+function mousePage() {
+  const m = data.mouse;
+  const bat = m.status === 'ok' && m.battery ? `<span class="chip"><span class="battery"><i style="width:${Math.min(100, m.battery.percent)}%"></i></span>${m.battery.percent}%${m.battery.charging ? ' · заряжается' : ''}</span>` : '';
+  let body = notReady('mouse', m);
+  if (m.status === 'ok') {
+    const s = m.state;
+    if (tabs.mouse === 'perf') {
+      body = `<div class="panel"><h2>Чувствительность (DPI)</h2>
+          <p class="desc">Изменённая ступень сразу становится активной. Кнопка под колесом тоже переключает ступени,
+            но мышь не сообщает об этом программе — тогда отметка «активная» здесь может отставать.</p>
+          <div class="setting"><div class="label">Одинаковый DPI на всех ступенях<small>сработает сразу, на какой ступени ни стоишь</small></div>
+            <input type="number" id="dpiall" value="${s.dpi_stages[0].dpi}" step="50" min="50" max="26000" ${dis()}>
+            <button class="btn primary" ${dis()} onclick="post('/api/mouse/dpi',{stage:'all',dpi:+$('#dpiall').value})">Применить ко всем</button></div>
+          <div class="stages" style="margin-top:10px">${s.dpi_stages.map((st, i) => `
+            <div class="stage ${i === s.active_stage ? 'active' : ''}"><div class="top">
+                <input type="color" value="${esc(st.color)}" title="цвет ступени" style="width:26px;height:22px;padding:1px" ${dis()}
+                       onchange="post('/api/mouse/dpi_color',{stage:${i},color:this.value})">Ступень ${i + 1}
+                ${i === s.active_stage ? '<span class="badge">активная</span>'
+                  : `<button class="link" ${dis()} onclick="post('/api/mouse/stage',{stage:${i}})">выбрать</button>`}</div>
+              <div class="row"><input type="number" id="dpi${i}" value="${st.dpi}" step="50" min="50" max="26000" ${dis()}
+                       onkeydown="if(event.key==='Enter')this.nextElementSibling.click()">
+              <button class="btn" ${dis()} title="сохранить" onclick="post('/api/mouse/dpi',{stage:${i},dpi:+$('#dpi${i}').value})">✓</button></div></div>`).join('')}
+          </div></div>
+        <div class="panel"><h2>Частота опроса</h2><p class="desc">Как часто мышь сообщает компьютеру о движении.</p>
+          <div class="seg">${[500, 1000].map(h => `<button class="${h === s.polling_hz ? 'on' : ''}" ${dis()} onclick="post('/api/mouse/polling',{hz:${h}})">${h} Гц</button>`).join('')}</div>
+        </div>`;
+    } else if (tabs.mouse === 'light') {
+      const single = s.light.mode === 2;
+      body = `<div class="panel"><h2>Эффект подсветки</h2><p class="desc">Применяется сразу при выборе.</p>
+          <div class="tiles">${Object.entries(s.light_modes).map(([v, n]) =>
+            `<button class="tile ${+v === s.light.mode ? 'on' : ''}" ${dis()} onclick="post('/api/mouse/light',{mode:${v},color:$('#mlc').value})"><b>${esc(n)}</b></button>`).join('')}</div>
+          <div class="setting" style="margin-top:12px"><div class="label">Цвет<small>используется в режиме «Один цвет»${single ? '' : ' — сейчас выбран другой режим'}</small></div>
+            <input type="color" id="mlc" value="${esc(s.light.color)}" ${dis()} onchange="post('/api/mouse/light',{mode:2,color:this.value})"></div>
+        </div>`;
+    } else {
+      const acts = data.mouse.button_actions || {};
+      body = `<div class="panel"><h2>Кнопки</h2><p class="desc">Назначение сохраняется в самой мыши. Левая кнопка всегда остаётся левым кликом, чтобы мышь нельзя было «запереть».
+          Клавиши клавиатуры и макросы пока не поддерживаются.</p>
+          ${s.buttons.map((b, i) => `<div class="setting"><div class="label">${esc(b.slot)}</div>
+            ${b.editable ? `<select class="select" ${dis()} onchange="post('/api/mouse/button',{slot:${i},code:this.value})">
+              ${(acts[b.code] ? [] : [`<option selected>${esc(b.action)}</option>`]).join('')}
+              ${Object.entries(acts).map(([c, n]) => `<option value="${c}" ${c === b.code ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`
+              : `<span class="muted">${esc(b.action)}</span>`}</div>`).join('')}</div>`;
+    }
+    body = tabBar('mouse', [['perf', 'Производительность'], ['light', 'Подсветка'], ['buttons', 'Кнопки']]) + body;
+  }
+  const act = m.status === 'ok' && m.state.active_stage != null ? m.state.dpi_stages[m.state.active_stage] : null;
+  return hero('mouse', statusChip('mouse') + (m.status === 'ok' ? `<span class="chip">${m.wired ? 'по проводу' : 'через донгл'}</span>` : '') + bat + (act ? `<span class="chip">${act.dpi} DPI</span>` : '') +
+    (m.status === 'ok' ? `<span class="chip">${m.state.polling_hz} Гц</span>` : '')) + body;
+}
+
+// ---------- keyboard ----------
+function kbSvg(lit) {
+  const Wd = Math.max(...layout.map(k => k.x + k.w)) + 10, H = Math.max(...layout.map(k => k.y + k.h)) + 10;
+  const keys = layout.map(k => `<rect data-i="${k.i}" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}"></rect>` +
+    `<text x="${k.x + k.w / 2}" y="${k.y + k.h / 2}">${esc(k.n.length > 6 ? k.n.slice(0, 5) : k.n)}</text>`).join('');
+  return `<svg id="kbsvg" viewBox="20 10 ${Wd - 20} ${H - 10}" class="${tabs.keyboard === 'custom' ? 'paint lit' : (lit ? 'lit' : '')}">${keys}</svg>`;
+}
+
+function colorKeys() {
+  const svg = $('#kbsvg'); if (!svg) return;
+  const custom = tabs.keyboard === 'custom';
+  if (tabs.keyboard === 'keys') {
+    const byLight = {}; layout.forEach(x => byLight[x.i] = x.k);
+    svg.classList.remove('lit');
+    svg.querySelectorAll('rect').forEach(r => {
+      const kk = byLight[r.dataset.i];
+      r.setAttribute('fill', kk === keySel ? cssVar('--accent') : (kbKeys && kbKeys[kk] ? cssVar('--accent-soft') : cssVar('--key')));
+    });
+    return;
+  }
+  svg.classList.toggle('lit', custom || live);
+  svg.querySelectorAll('rect').forEach(r => {
+    const i = r.dataset.i;
+    r.setAttribute('fill', custom ? (paint[i] && paint[i] !== '#000000' ? paint[i] : keyOff())
+                                  : live ? (liveColors[i] && liveColors[i] !== '#000000' ? liveColors[i] : keyOff()) : cssVar('--key'));
+  });
+}
+
+function bindPaint() {
+  const svg = $('#kbsvg'); if (!svg || tabs.keyboard !== 'custom' || !W()) return;
+  const hit = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY);
+    if (t && t.tagName === 'rect' && t.dataset.i) { paint[t.dataset.i] = brush; colorKeys(); } };
+  svg.onpointerdown = (e) => { painting = true; hit(e); };
+  svg.onpointermove = (e) => { if (painting) hit(e); };
+  window.onpointerup = () => painting = false;
+}
+
+function stopLive() { live = false; clearInterval(liveTimer); }
+function toggleLive() {
+  if (live) { stopLive(); } else {
+    live = true;
+    const tick = async () => { try { const r = await fetch('/api/keyboard/leds'); if (r.ok) { liveColors = await r.json(); colorKeys(); } } catch (e) {} };
+    tick(); liveTimer = setInterval(tick, 400);
+  }
+  renderPage();
+}
+
+let kbSel = null;  // effect being edited (code)
+function pickMode(code) { kbSel = code; renderPage(); }
+function setBrush(c) { brush = c; renderPage(); }
+function fillAll(c) { layout.forEach(k => paint[k.i] = c); colorKeys(); }
+function fillNames(names, c) { layout.filter(k => names.includes(k.n)).forEach(k => paint[k.i] = c); colorKeys(); }
+
+function applyEffect() {
+  return post('/api/keyboard/light', {mode: kbSel, color: $('#klc').value, multicolor: $('#klx').checked,
+                                      brightness: +$('#klb').value, speed: +$('#kls').value});
+}
+function applyCustom() {
+  const colors = {}; layout.forEach(k => { if (paint[k.i] && paint[k.i] !== '#000000') colors[k.i] = paint[k.i]; });
+  return post('/api/keyboard/custom', {colors, brightness: +$('#kcb').value});
+}
+
+function keyboardPage() {
+  const k = data.keyboard;
+  if (k.status !== 'ok') return hero('keyboard', statusChip('keyboard')) + notReady('keyboard', k);
+  if (!paint) { paint = {}; Object.entries(k.custom || {}).forEach(([i, c]) => paint[i] = c); }
+  const L = k.light;
+  if (kbSel === null) kbSel = L.mode === k.custom_mode ? 0x0B : L.mode;
+  const curName = L.mode === k.custom_mode ? 'свои цвета' : ((k.modes.find(m => m.code === L.mode) || {}).name || L.mode);
+  const chips = statusChip('keyboard') + `<span class="chip">Подсветка: ${esc(curName)}</span>`;
+  const sel = k.modes.find(m => m.code === kbSel) || k.modes[0];
+  const src = k.light_source === 'app' ? '' : '<p class="desc">Клавиатура не сообщает свои настройки — показаны заводские, пока ты ничего не поменяешь здесь.</p>';
+  let body;
+  if (tabs.keyboard === 'effect') {
+    body = `<div class="panel"><h2>Эффект</h2>${src}
+        <div class="tiles">${k.modes.map(m => `<button class="tile ${m.code === kbSel ? 'on' : ''}" ${dis()} onclick="pickMode(${m.code})">
+          <b>${esc(m.name)}</b><small>${m.reactive ? 'от нажатия' : (m.color ? 'свой цвет' : 'фиксированные цвета')}</small></button>`).join('')}</div>
+      </div>
+      <div class="panel"><h2>Параметры</h2>
+        <div class="setting"><div class="label">Цвет<small>${sel.color ? 'основной цвет эффекта' : 'этот эффект использует свои цвета'}</small></div>
+          <input type="color" id="klc" value="${esc(L.color)}" ${sel.color ? dis() : 'disabled'}></div>
+        <div class="setting"><div class="label">Разноцветный<small>радужные цвета вместо одного</small></div>
+          <input type="checkbox" id="klx" ${L.multicolor ? 'checked' : ''} ${dis()}></div>
+        <div class="setting"><div class="label">Яркость</div>
+          <input type="range" id="klb" min="1" max="${k.brightness_max}" value="${L.brightness}" oninput="$('#klbv').textContent=this.value" ${dis()}><span class="val" id="klbv">${L.brightness}</span></div>
+        <div class="setting"><div class="label">Скорость</div>
+          <input type="range" id="kls" min="0" max="${k.speed_max}" value="${L.speed}" oninput="$('#klsv').textContent=this.value" ${dis()}><span class="val" id="klsv">${L.speed}</span></div>
+        <div class="hint">${sel.reactive ? 'Этот эффект виден только при нажатии клавиш.' : ''}</div>
+        <div class="toolbar"><button class="btn primary" ${dis()} onclick="applyEffect()">Применить</button>
+          <button class="btn" ${dis()} onclick='post("/api/keyboard/light", ${JSON.stringify(k.default)})'>Заводская подсветка</button></div>
+      </div>
+      <div class="panel"><div class="toolbar" style="margin-top:0"><h2 style="margin:0">Предпросмотр</h2><span class="spacer"></span>
+          <button class="btn ${live ? 'primary' : ''}" onclick="toggleLive()">${live ? 'Остановить' : 'Показать, что светит сейчас'}</button></div>
+        <div class="kbplate">${kbSvg(live)}</div></div>`;
+  } else if (tabs.keyboard === 'keys') {
+    body = keysTab(k);
+  } else {
+    body = `<div class="panel"><h2>Свои цвета</h2><p class="desc">Выбери цвет и веди по клавишам с зажатой кнопкой. Тёмные клавиши не светятся.</p>
+        <div class="swatches">${PRESETS.map(c => `<span class="swatch ${c === brush ? 'on' : ''}" style="background:${c}" onclick="setBrush('${c}')"></span>`).join('')}
+          <input type="color" value="${brush}" onchange="setBrush(this.value)" ${dis()}></div>
+        <div class="toolbar">
+          <button class="btn" ${dis()} onclick="fillAll(brush)">Залить всё</button>
+          <button class="btn" ${dis()} onclick="fillNames(['W','A','S','D'], brush)">WASD</button>
+          <button class="btn" ${dis()} onclick="fillAll('#000000')">Очистить</button>
+          <span class="spacer"></span>
+          <span class="muted">Яркость</span><input type="range" id="kcb" min="1" max="${k.brightness_max}" value="${L.brightness}" oninput="$('#kcbv').textContent=this.value" ${dis()}><span class="val" id="kcbv">${L.brightness}</span>
+          <button class="btn primary" ${dis()} onclick="applyCustom()">Применить</button>
+        </div>
+        <div class="kbplate">${kbSvg(true)}</div></div>`;
+  }
+  return hero('keyboard', chips) + tabBar('keyboard', [['effect', 'Эффекты'], ['custom', 'Свои цвета'], ['keys', 'Клавиши и макросы']]) + body;
+}
+function afterKeyboard() { colorKeys(); bindPaint(); bindKeyPick(); }
+
+// ---------- keyboard: keys & macros ----------
+// browser KeyboardEvent.code -> USB HID usage
+const CODE2HID = (() => {
+  const m = {Enter: 0x28, Escape: 0x29, Backspace: 0x2A, Tab: 0x2B, Space: 0x2C, Minus: 0x2D, Equal: 0x2E, BracketLeft: 0x2F,
+    BracketRight: 0x30, Backslash: 0x31, Semicolon: 0x33, Quote: 0x34, Backquote: 0x35, Comma: 0x36, Period: 0x37, Slash: 0x38,
+    CapsLock: 0x39, PrintScreen: 0x46, ScrollLock: 0x47, Pause: 0x48, Insert: 0x49, Home: 0x4A, PageUp: 0x4B, Delete: 0x4C,
+    End: 0x4D, PageDown: 0x4E, ArrowRight: 0x4F, ArrowLeft: 0x50, ArrowDown: 0x51, ArrowUp: 0x52, ContextMenu: 0x65,
+    ControlLeft: 0xE0, ShiftLeft: 0xE1, AltLeft: 0xE2, MetaLeft: 0xE3, ControlRight: 0xE4, ShiftRight: 0xE5, AltRight: 0xE6, MetaRight: 0xE7};
+  for (let i = 0; i < 26; i++) m['Key' + String.fromCharCode(65 + i)] = 0x04 + i;
+  for (let i = 1; i <= 9; i++) m['Digit' + i] = 0x1D + i;
+  m.Digit0 = 0x27;
+  for (let i = 1; i <= 12; i++) m['F' + i] = 0x39 + i;
+  return m;
+})();
+const HIDNAME = {0x28: 'Enter', 0x29: 'Esc', 0x2A: 'Backspace', 0x2B: 'Tab', 0x2C: 'Пробел', 0x39: 'CapsLock', 0x46: 'PrtSc',
+  0x47: 'ScrLk', 0x48: 'Pause', 0x49: 'Insert', 0x4A: 'Home', 0x4B: 'PgUp', 0x4C: 'Delete', 0x4D: 'End', 0x4E: 'PgDn',
+  0x4F: '→', 0x50: '←', 0x51: '↓', 0x52: '↑', 0x65: 'Menu',
+  0x2D: '-', 0x2E: '=', 0x2F: '[', 0x30: ']', 0x31: '\\', 0x33: ';', 0x34: '\'', 0x35: '`', 0x36: ',', 0x37: '.', 0x38: '/',
+  0xE0: 'Ctrl', 0xE1: 'Shift', 0xE2: 'Alt', 0xE3: 'Win', 0xE4: 'Ctrl', 0xE5: 'Shift', 0xE6: 'Alt', 0xE7: 'Win'};
+for (let i = 0; i < 26; i++) HIDNAME[0x04 + i] = String.fromCharCode(65 + i);
+for (let i = 1; i <= 9; i++) HIDNAME[0x1D + i] = String(i);
+HIDNAME[0x27] = '0';
+for (let i = 1; i <= 12; i++) HIDNAME[0x39 + i] = 'F' + i;
+const hidName = (c) => HIDNAME[c] || ('0x' + c.toString(16));
+const MODNAME = {ctrl: 'Ctrl', shift: 'Shift', alt: 'Alt', win: 'Win'};
+
+let kbKeys = null, kbMacros = null, keySel = null, kbDirty = false, macroRec = null, recHandler = null;
+function kbLoad(k) {
+  if (kbKeys === null || !kbDirty) { kbKeys = JSON.parse(JSON.stringify(k.keys || {})); kbMacros = JSON.parse(JSON.stringify(k.macros || [])); }
+}
+function actionText(a) {
+  if (!a) return 'своя функция';
+  if (a.type === 'key') return [...(a.mods || []).map(m => MODNAME[m]), hidName(a.code)].join(' + ');
+  if (a.type === 'media') return data.keyboard.media[a.usage] || 'мультимедиа';
+  if (a.type === 'macro') return 'макрос «' + ((kbMacros[a.index] || {}).name || '?') + '»';
+  if (a.type === 'off') return 'отключена';
+  return '?';
+}
+function macroSummary(m) {
+  const s = m.events.filter(e => e[1]).map(e => hidName(e[0])).join(' ');
+  return s.length > 80 ? s.slice(0, 80) + '…' : (s || 'пусто');
+}
+function keyEditor(k) {
+  const sel = layout.find(x => x.k === keySel);
+  if (!sel) return '<p class="desc" style="margin:0">Нажми на клавишу на схеме, чтобы назначить ей другое действие.</p>';
+  if (sel.c === 0xAF) return '<p class="desc" style="margin:0">Fn переназначить нельзя — через неё работают функции самой клавиатуры.</p>';
+  const a = kbKeys[keySel], t = a ? a.type : 'default';
+  const types = [['default', 'Своя функция'], ['key', 'Клавиша / сочетание'], ['media', 'Мультимедиа'], ['macro', 'Макрос'], ['off', 'Отключить']];
+  let extra = '';
+  if (t === 'key') {
+    const mods = a.mods || [];
+    const codes = Object.keys(HIDNAME).map(Number).filter(c => c < 0xE0).sort((x, y) => x - y);
+    extra = `<div class="setting"><div class="label">Сочетание<small>нажми кнопку, затем нужное сочетание на клавиатуре</small></div>
+        <button class="btn" onclick="captureCombo()" id="combobtn">${esc(actionText(a))}</button></div>
+      <div class="setting"><div class="label">Модификаторы</div><div class="seg">${Object.entries(MODNAME).map(([m, n]) =>
+        `<button class="${mods.includes(m) ? 'on' : ''}" onclick="toggleMod('${m}')">${n}</button>`).join('')}</div></div>
+      <div class="setting"><div class="label">Клавиша</div><select class="select" onchange="setKeyCode(+this.value)">
+        ${codes.map(c => `<option value="${c}" ${c === a.code ? 'selected' : ''}>${esc(hidName(c))}</option>`).join('')}</select></div>`;
+  } else if (t === 'media') {
+    extra = `<div class="setting"><div class="label">Функция</div><select class="select" onchange="kbKeys[keySel].usage=+this.value;kbDirty=true;renderPage()">
+      ${Object.entries(k.media).map(([u, n]) => `<option value="${u}" ${+u === a.usage ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
+  } else if (t === 'macro') {
+    extra = kbMacros.length ? `<div class="setting"><div class="label">Макрос</div><select class="select" onchange="kbKeys[keySel].index=+this.value;kbDirty=true;renderPage()">
+      ${kbMacros.map((m, i) => `<option value="${i}" ${i === a.index ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>`
+      : '<p class="desc">Сначала запиши макрос ниже.</p>';
+  }
+  return `<div class="setting"><div class="label"><b>${esc(sel.n)}</b><small>сейчас: ${esc(actionText(a))}</small></div>
+      <div class="seg" style="flex-wrap:wrap">${types.map(([v, n]) => `<button class="${t === v ? 'on' : ''}" ${dis()} onclick="setKeyType('${v}')">${n}</button>`).join('')}</div></div>${extra}`;
+}
+function keysTab(k) {
+  kbLoad(k);
+  const used = kbMacros.reduce((n, m) => n + m.events.length, 0);
+  const remapped = Object.keys(kbKeys).length;
+  const rec = macroRec ? `<div class="panel" style="margin:10px 0 0;background:var(--accent-soft)"><b>Идёт запись…</b>
+        <p class="desc" style="margin:4px 0 8px">Нажимай клавиши. Записано событий: ${macroRec.events.length}. ${esc(macroSummary(macroRec))}</p>
+        <div class="toolbar" style="margin:0"><label class="muted"><input type="checkbox" id="fixdelay"> одинаковая задержка
+          <input type="number" id="fixms" value="30" min="1" max="5000" style="width:70px" class="select"> мс</label><span class="spacer"></span>
+        <button class="btn" onclick="stopMacro(false)">Отмена</button><button class="btn primary" onclick="stopMacro(true)">Готово</button></div></div>`
+    : `<div class="toolbar"><span class="spacer"></span><button class="btn primary" ${dis()} onclick="startMacro()">Записать новый макрос</button></div>`;
+  return `<div class="panel"><h2>Клавиши</h2>
+      <p class="desc">Назначения хранятся в самой клавиатуре и работают без программы. Изменённые клавиши подсвечены на схеме.</p>
+      <div class="kbplate">${kbSvg(false)}</div>
+      ${keyEditor(k)}
+      <div class="toolbar"><span class="muted">${remapped ? 'изменено клавиш: ' + remapped : 'все клавиши — свои функции'}${kbDirty ? ' · не записано' : ''}</span><span class="spacer"></span>
+        <button class="btn" ${dis()} onclick="kbKeys={};kbDirty=true;renderPage()">Сбросить все клавиши</button>
+        <button class="btn primary" ${dis()} onclick="saveKeys()">Записать в клавиатуру</button></div></div>
+    <div class="panel"><h2>Макросы</h2>
+      <p class="desc">Макрос — записанная последовательность нажатий с задержками; его можно назначить на любую клавишу выше.
+        Память клавиатуры: ${used} из ${k.macro_events_max} нажатий и отпусканий на все макросы.</p>
+      ${kbMacros.map((m, i) => `<div class="profile"><div class="label"><b>${esc(m.name)}</b><small>${esc(macroSummary(m))}</small></div>
+        <div class="acts"><button class="btn" ${dis()} onclick="renameMacro(${i})">Переименовать</button>
+        <button class="btn" ${dis()} onclick="deleteMacro(${i})">Удалить</button></div></div>`).join('') || '<p class="desc">Макросов пока нет.</p>'}
+      ${rec}</div>`;
+}
+function bindKeyPick() {
+  const svg = $('#kbsvg'); if (!svg || tabs.keyboard !== 'keys') return;
+  svg.onclick = (e) => {
+    const r = e.target.closest('rect') || (e.target.previousElementSibling && e.target.tagName === 'text' ? e.target.previousElementSibling : null);
+    if (!r || !r.dataset.i) return;
+    const k = layout.find(x => x.i === +r.dataset.i); keySel = k ? k.k : null; renderPage();
+  };
+}
+function setKeyType(t) {
+  if (t === 'default') delete kbKeys[keySel];
+  else if (t === 'key') kbKeys[keySel] = {type: 'key', code: (layout.find(x => x.k === keySel) || {}).c || 0x04, mods: []};
+  else if (t === 'media') kbKeys[keySel] = {type: 'media', usage: 0xCD};
+  else if (t === 'macro') kbKeys[keySel] = {type: 'macro', index: 0};
+  else kbKeys[keySel] = {type: t};
+  kbDirty = true; renderPage();
+}
+function toggleMod(m) { const a = kbKeys[keySel]; const ms = a.mods || []; a.mods = ms.includes(m) ? ms.filter(x => x !== m) : [...ms, m]; kbDirty = true; renderPage(); }
+function setKeyCode(c) { kbKeys[keySel].code = c; kbDirty = true; renderPage(); }
+function captureCombo() {
+  $('#combobtn').textContent = 'нажми сочетание…';
+  const h = (e) => {
+    e.preventDefault();
+    const c = CODE2HID[e.code]; if (!c || c >= 0xE0) return;  // wait for a non-modifier key
+    window.removeEventListener('keydown', h, true);
+    kbKeys[keySel] = {type: 'key', code: c, mods: [e.ctrlKey && 'ctrl', e.shiftKey && 'shift', e.altKey && 'alt', e.metaKey && 'win'].filter(Boolean)};
+    kbDirty = true; renderPage();
+  };
+  window.addEventListener('keydown', h, true);
+}
+async function saveKeys(withMacros) {
+  const j = await post('/api/keyboard/keys', withMacros ? {keys: kbKeys, macros: kbMacros} : {keys: kbKeys});
+  if (j) { kbDirty = false; toast('Записано в клавиатуру'); }
+}
+function startMacro() {
+  macroRec = {events: [], t: null};
+  const rec = (down) => (e) => {
+    const c = CODE2HID[e.code]; if (!c) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    const now = performance.now();
+    if (macroRec.events.length) macroRec.events[macroRec.events.length - 1][2] = Math.max(1, Math.round(now - macroRec.t));
+    macroRec.events.push([c, down, 30]); macroRec.t = now;
+    renderPage();
+  };
+  recHandler = [rec(true), rec(false)];
+  window.addEventListener('keydown', recHandler[0], true);
+  window.addEventListener('keyup', recHandler[1], true);
+  renderPage();
+}
+function stopMacro(keep) {
+  window.removeEventListener('keydown', recHandler[0], true);
+  window.removeEventListener('keyup', recHandler[1], true);
+  const r = macroRec; macroRec = null;
+  if (keep && r.events.length) {
+    if ($('#fixdelay') && $('#fixdelay').checked) { const ms = Math.max(1, +$('#fixms').value || 30); r.events.forEach(e => e[2] = ms); }
+    const name = (prompt('Название макроса', 'Макрос ' + (kbMacros.length + 1)) || '').trim() || 'Макрос ' + (kbMacros.length + 1);
+    kbMacros.push({name, events: r.events});
+    saveKeys(true);
+    return;
+  }
+  renderPage();
+}
+function renameMacro(i) { const n = (prompt('Новое название', kbMacros[i].name) || '').trim(); if (n) { kbMacros[i].name = n; saveKeys(true); } }
+function deleteMacro(i) {
+  if (!confirm(`Удалить макрос «${kbMacros[i].name}»? Клавиши с ним вернутся к своим функциям.`)) return;
+  kbMacros.splice(i, 1);
+  for (const [k, a] of Object.entries(kbKeys)) if (a.type === 'macro') { if (a.index === i) delete kbKeys[k]; else if (a.index > i) a.index--; }
+  saveKeys(true);
+}
+
+// ---------- MCHOSE V9 Turbo+ ----------
+const DOCK_PRESETS = ['#ff0000', '#ff7a00', '#ffd400', '#00ff00', '#00d5ff', '#0050ff', '#7c00fd', '#ff2d95', '#ffffff'];
+function dockSet(patch) {
+  const k = Object.assign({}, data.headset.dock, patch);
+  return post('/api/headset/dock', {on: k.on, mode: k.mode, brightness: k.brightness, color: k.color});
+}
+function headsetPage() {
+  const h = data.headset;
+  if (!h || h.status !== 'ok') return hero('headset', statusChip('headset')) + notReady('headset', h || {status: 'absent'});
+  const k = h.dock;
+  const b = h.battery;
+  const chips = statusChip('headset') + `<span class="chip">${h.headset ? 'наушники на связи' : 'наушники не видны'}</span>` +
+    (b ? `<span class="chip"><span class="battery"><i style="width:${Math.min(100, b.percent)}%"></i></span>${b.percent}%</span>` : '') +
+    (k.model ? `<span class="chip">${esc(k.model)}</span>` : '');
+  return hero('headset', chips) + `
+    <div class="panel"><h2>Подсветка дока</h2><p class="desc">Применяется сразу. Док запоминает настройку и сам сообщает её программе.</p>
+      <div class="setting"><div class="label">Подсветка</div>
+        <div class="seg">${[[false, 'Выкл'], [true, 'Вкл']].map(([v, t]) => `<button class="${k.on === v ? 'on' : ''}" ${dis()} onclick="dockSet({on:${v}})">${t}</button>`).join('')}</div></div>
+      <div class="setting"><div class="label">Яркость</div>
+        <input type="range" min="0" max="${h.brightness_max}" value="${k.brightness}" ${dis()} onchange="dockSet({brightness:+this.value})"><span class="val">${k.brightness}</span></div>
+      <div class="setting"><div class="label">Цвет<small>для статичного режима</small></div>
+        <div class="swatches">${DOCK_PRESETS.map(c => `<span class="swatch ${c === k.color ? 'on' : ''}" style="background:${c}" onclick="dockSet({color:'${c}',mode:0})"></span>`).join('')}
+          <input type="color" value="${esc(k.color)}" ${dis()} onchange="dockSet({color:this.value,mode:0})"></div></div>
+      <p class="desc" style="margin-top:10px">Режим</p>
+      <div class="tiles">${Object.entries(h.light_modes).map(([v, n]) => `<button class="tile ${+v === k.mode ? 'on' : ''}" ${dis()} onclick="dockSet({mode:${v}})"><b>${esc(n)}</b></button>`).join('')}</div>
+    </div>
+    ${headsetGame(h)}
+    ${headsetSound(h)}`;
+}
+
+const EQ_FREQS = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+let EQ_PRESETS = {};  // from the server (shared with the tray menu)
+let eqTimer = null;
+function eqSend() {
+  const eq = [...document.querySelectorAll('.eqband input')].map(i => +i.value);
+  clearTimeout(eqTimer);
+  eqTimer = setTimeout(() => post('/api/headset/sound', {eq, eq_enabled: $('#eqon').checked}), 150);
+}
+function eqPreset(name) { document.querySelectorAll('.eqband input').forEach((el, i) => { el.value = EQ_PRESETS[name][i]; el.nextElementSibling.textContent = fmtDb(EQ_PRESETS[name][i]); }); eqSend(); }
+const fmtDb = (v) => (v > 0 ? '+' : '') + v;
+function headsetSound(h) {
+  const s = h.sound || {};
+  if (s.error) return `<div class="panel"><h2>Звук</h2><p class="desc">Эффекты недоступны: ${esc(s.error)}. Наушники должны быть включены и выбраны устройством вывода.</p></div>`;
+  const [mn, mx] = h.eq_range;
+  EQ_PRESETS = data.eq_presets || {};
+  const match = Object.entries(EQ_PRESETS).find(([, v]) => v.every((x, i) => x === s.eq[i]));
+  return `<div class="panel"><h2>Объёмный звук</h2>
+      <div class="setting"><div class="label">Виртуальный 7.1<small>эффект Xear Surround в драйвере C-Media</small></div>
+        <div class="seg">${[[false, 'Выкл'], [true, 'Вкл']].map(([v, t]) => `<button class="${s.surround === v ? 'on' : ''}" ${dis()} onclick="post('/api/headset/sound',{surround:${v}})">${t}</button>`).join('')}</div></div></div>
+    <div class="panel"><h2>Эквалайзер</h2><p class="desc">Меняется сразу, без MCHOSE HUB. Полосы от ${mn} до +${mx} дБ.</p>
+      <div class="toolbar" style="margin-top:0">
+        <label class="muted"><input type="checkbox" id="eqon" ${s.eq_enabled ? 'checked' : ''} ${dis()} onchange="eqSend()"> включён</label>
+        <span class="spacer"></span>
+        <div class="seg" style="flex-wrap:wrap">${Object.keys(EQ_PRESETS).map(n => `<button class="${match && match[0] === n ? 'on' : ''}" ${dis()} data-n="${esc(n)}" onclick="eqPreset(this.dataset.n)">${esc(n)}</button>`).join('')}</div>
+        <button class="btn" ${dis()} onclick="eqSaveAs()">Сохранить как…</button>
+        ${match && (data.custom_eq_presets || []).includes(match[0]) ? `<button class="btn" ${dis()} data-n="${esc(match[0])}" onclick="eqDelete(this.dataset.n)">Удалить «${esc(match[0])}»</button>` : ''}
+      </div>
+      <div class="eqgrid">${s.eq.map((v, i) => `<div class="eqband">
+          <input type="range" min="${mn}" max="${mx}" step="1" value="${v}" ${dis()}
+            oninput="this.nextElementSibling.textContent=fmtDb(+this.value)" onchange="eqSend()">
+          <span class="val">${fmtDb(v)}</span><small>${EQ_FREQS[i]}</small></div>`).join('')}</div>
+    </div>`;
+}
+function headsetGame(h) {
+  const x = h.extra || {};
+  return `<div class="panel"><h2>Игровой режим</h2>
+      <p class="desc">Наушники не сообщают режим — отмечен последний выбранный здесь. Переключать можно и из трея.</p>
+      <div class="setting"><div class="label">Game mode</div>
+        <div class="seg">${[[1, 'Game mode 1'], [2, 'Game mode 2']].map(([v, t]) => `<button class="${x.game_mode === v ? 'on' : ''}" ${dis()} onclick="post('/api/headset/extra',{game_mode:${v}})">${t}</button>`).join('')}</div></div>
+    </div>`;
+}
+async function eqSaveAs() {
+  const name = (prompt('Название пресета') || '').trim();
+  if (!name) return;
+  const gains = [...document.querySelectorAll('.eqband input')].map(i => +i.value);
+  if (await post('/api/headset/eq_preset', {name, gains})) toast(`Пресет «${name}» сохранён — он есть и в трее`);
+}
+async function eqDelete(name) {
+  if (confirm(`Удалить пресет «${name}»?`) && await post('/api/headset/eq_preset', {name, delete: true})) toast('Пресет удалён');
+}
+
+// ---------- fifine SC8 ----------
+function sc8Toggle(key, label, hint, mute) {
+  const v = (data.sc8.values || {})[key];
+  // for "...Mute" commands 1 means muted, show it as "Выкл"
+  const opts = mute ? [[1, 'Выкл'], [0, 'Вкл']] : [[0, 'Выкл'], [1, 'Вкл']];
+  return `<div class="setting"><div class="label">${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}</div>
+    <div class="seg">${opts.map(([val, t]) => `<button class="${v === val ? 'on' : ''}" ${dis()}
+      onclick="post('/api/sc8/set',{key:'${key}',value:${val}})">${t}</button>`).join('')}</div></div>`;
+}
+function sc8Monitor(d) {
+  const L = d.listen || {}, mode = L.on ? 'device' : ((d.values || {}).monitor === 1 ? 'sc8' : 'off');
+  const outs = d.outputs || [];
+  const target = L.target || (outs.find(o => /MCHOSE/.test(o.name)) || {}).id || '';
+  const opts = [['off', 'Выкл'], ['sc8', 'В наушниках SC8'], ['device', 'На устройство']];
+  return `<div class="setting"><div class="label">Слышать себя<small>${L.error ? esc(L.error)
+      : 'SC8 — свой мониторинг карты; «на устройство» — функция Windows «Прослушивать», звук микрофона идёт на выбранный выход'}</small></div>
+    <div class="seg">${opts.map(([m, t]) => `<button class="${mode === m ? 'on' : ''}" ${dis()} ${m === 'device' && L.error ? 'disabled' : ''}
+      onclick="post('/api/sc8/monitor',{mode:'${m}',target:$('#listenTo') ? $('#listenTo').value : ''})">${t}</button>`).join('')}</div></div>
+    ${L.error ? '' : `<div class="setting"><div class="label">Куда выводить<small>для режима «на устройство»</small></div>
+      <select id="listenTo" class="select" ${dis()} onchange="${mode === 'device' ? `post('/api/sc8/monitor',{mode:'device',target:this.value})` : ''}">
+        <option value="" ${target === '' ? 'selected' : ''}>Устройство вывода по умолчанию</option>
+        ${outs.map(o => `<option value="${esc(o.id)}" ${o.id === target ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`}`;
+}
+function sc8Tiles(key, map, small) {
+  const v = (data.sc8.values || {})[key];
+  return `<div class="tiles">${Object.entries(map).map(([val, n]) => `<button class="tile ${+val === v ? 'on' : ''}" ${dis()}
+    onclick="post('/api/sc8/set',{key:'${key}',value:${val}})"><b>${esc(n)}</b>${small ? `<small>${esc(small(+val))}</small>` : ''}</button>`).join('')}</div>`;
+}
+function sc8Page() {
+  const d = data.sc8;
+  if (!d || d.status !== 'ok') return hero('soundcard', statusChip('soundcard')) + notReady('soundcard', d || {status: 'absent'});
+  const known = Object.keys(d.values || {}).length;
+  const eqv = (d.values || {}).eq;
+  return hero('soundcard', statusChip('soundcard')) + `
+    ${known ? '' : '<p class="desc">SC8 не сообщает свои настройки, поэтому сначала ничего не отмечено — отметки появятся, когда что-то поменяешь здесь.</p>'}
+    <div class="panel"><h2>Микрофон</h2>
+      ${sc8Toggle('micMute', 'Микрофон', '', true)}
+      ${sc8Toggle('noise', 'Шумоподавление', 'убирает фоновый шум')}
+      ${sc8Monitor(d)}
+      ${sc8Toggle('phantom48v', 'Фантомное питание 48V', 'нужно конденсаторным XLR-микрофонам; динамическим не нужно')}
+    </div>
+    <div class="panel"><h2>Смена голоса</h2><p class="desc">При выборе голоса SC8 включает «Слышать себя», как и фирменная программа.</p>
+      ${sc8Tiles('voice', d.voices)}</div>
+    <div class="panel"><h2>Звук</h2>
+      ${sc8Toggle('phonesMute', 'Наушники', '', true)}
+      ${sc8Toggle('auxMute', 'Вход AUX', '', true)}
+      ${sc8Toggle('virtual71', 'Виртуальный 7.1', 'объёмный звук в наушниках')}
+      ${sc8Toggle('inRecord', 'Внутренняя запись', 'звук с компьютера попадает в запись микрофона')}
+      <div class="setting"><div class="label">Эквалайзер<small>пресет звучания</small></div>
+        <div class="seg">${Object.entries(d.eq_presets).map(([val, n]) => `<button class="${+val === eqv ? 'on' : ''}" ${dis()}
+          onclick="post('/api/sc8/set',{key:'eq',value:${val}})">${esc(n)}</button>`).join('')}</div></div>
+    </div>
+    ${sc8Eq(d)}
+    <div class="panel"><h2>Подсветка</h2>
+      ${sc8Toggle('lightOn', 'Подсветка', '')}
+      <div class="setting"><div class="label">Свой цвет<small>все 12 светодиодов одним цветом</small></div>
+        <div class="swatches">${DOCK_PRESETS.map(c => `<span class="swatch ${c === d.led ? 'on' : ''}" style="background:${c}" onclick="W()&&post('/api/sc8/led',{color:'${c}'})"></span>`).join('')}
+          <input type="color" value="${esc(d.led || '#ffffff')}" ${dis()} onchange="post('/api/sc8/led',{color:this.value})"></div></div>
+      <div class="setting"><div class="label">Яркость<small>для своего цвета; у встроенных режимов яркость задаёт сама карта</small></div>
+        <input type="range" min="5" max="100" step="5" value="${d.led_brightness}" ${dis()}
+          oninput="this.nextElementSibling.textContent=this.value+'%'" onchange="post('/api/sc8/led',{brightness:+this.value})"><span class="val">${d.led_brightness}%</span></div>
+      <p class="desc" style="margin-top:10px">Режимы (названий у производителя нет — только номера):</p>
+      ${sc8Tiles('light', d.light_modes)}</div>`;
+}
+let sc8Ch = 'music', sc8EqTimer = null;
+function sc8Eq(d) {
+  const g = (d.custom_eq || {})[sc8Ch] || Array(10).fill(0);
+  const [mn, mx] = d.custom_eq_range;
+  EQ_PRESETS = data.eq_presets || {};
+  return `<div class="panel"><h2>Свой эквалайзер</h2>
+      <p class="desc">10 полос от ${mn} до +${mx} дБ, отдельно для звука и для микрофона. Заменяет пресет эквалайзера выше.
+        SC8 свой эквалайзер не сообщает — программа помнит последний записанный.</p>
+      <div class="toolbar" style="margin-top:0">
+        <div class="seg">${[['music', 'Звук'], ['mic', 'Микрофон']].map(([c, t]) => `<button class="${sc8Ch === c ? 'on' : ''}" onclick="sc8Ch='${c}';renderPage()">${t}</button>`).join('')}</div>
+        <span class="spacer"></span>
+        <div class="seg">${Object.keys(EQ_PRESETS).length ? Object.keys(EQ_PRESETS).map(n => `<button ${dis()} onclick="sc8EqPreset('${esc(n)}')">${esc(n)}</button>`).join('') : ''}</div>
+      </div>
+      <div class="eqgrid" id="sc8eq">${g.map((v, i) => `<div class="eqband">
+          <input type="range" min="${mn}" max="${mx}" step="1" value="${v}" ${dis()}
+            oninput="this.nextElementSibling.textContent=fmtDb(+this.value)" onchange="sc8EqSend()">
+          <span class="val">${fmtDb(v)}</span><small>${EQ_FREQS[i]}</small></div>`).join('')}</div></div>`;
+}
+function sc8EqSend() {
+  const gains = [...document.querySelectorAll('#sc8eq input')].map(i => +i.value);
+  clearTimeout(sc8EqTimer);
+  sc8EqTimer = setTimeout(() => post('/api/sc8/eq', {channel: sc8Ch, gains}), 150);
+}
+function sc8EqPreset(name) {
+  const v = EQ_PRESETS[name]; if (!v) return;
+  document.querySelectorAll('#sc8eq input').forEach((el, i) => { el.value = v[i]; el.nextElementSibling.textContent = fmtDb(v[i]); });
+  sc8EqSend();
+}
+
+
+// ---------- headset / sound card ----------
+function soonPage(dev) {
+  const plans = {
+    headset: ['Заряд батареи', 'Эквалайзер и пресеты', 'Объёмный звук 7.1', 'Подсветка базы', 'Микрофон: громкость и шумоподавление'],
+    soundcard: ['Громкость каналов Game / Chat / Mic / Aux', 'Эквалайзер', 'Смена голоса', 'Кнопки Custom A–D', 'Подсветка'],
+  }[dev];
+  return hero(dev, statusChip(dev)) + `<div class="panel"><h2>Настройки появятся позже</h2>
+    <p class="desc">Для этого устройства нужно так же расшифровать протокол из записи USB, как это сделано для мыши и клавиатуры. Что планируется:</p>
+    <table class="list">${plans.map(p => `<tr><td colspan="2" style="color:var(--text)">${esc(p)}</td></tr>`).join('')}</table></div>`;
+}
+
+// ---------- load ----------
+async function load() {
+  if (busy) return; busy = true;
+  try {
+    if (!layout.length) { try { layout = await (await fetch('/layout-87k.json')).json(); } catch (e) {} }
+    const r = await fetch('/api/devices'); data = await r.json();
+  } catch (e) {
+    $('#page').innerHTML = `<div class="panel empty"><b>Нет связи с программой</b>${esc(e)}</div>`; return;
+  } finally { busy = false; }
+  renderNav(); renderPage();
+}
+applyTheme(); renderNav(); load();
+</script>
+</body>
+</html>
