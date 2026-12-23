@@ -99,3 +99,8 @@ Internal application and settings paths may still use the name Devices for compa
 
 Independent, unofficial project. Not affiliated with any listed manufacturer. Adapters were based on protocol investigation and local testing with these specific devices, not guaranteed compatibility with other hardware revisions.
 
+
+## Authors & contributions
+
+- **[Selovek](https://github.com/DimaSelovek)** — project creator and development lead.
+- **Claude Code (Claude Opus 5.5)** — AI co-author and development assistant for PeriphDeck.
